@@ -1,0 +1,172 @@
+﻿<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Darslar sayti</title>
+
+<style>
+body{margin:0;font-family:Arial;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:white;}
+header{text-align:center;padding:20px;background:#111;}
+header h1{color:#00f7ff;}
+nav{display:flex;justify-content:center;gap:20px;padding:10px;background:#222;}
+nav a{color:white;text-decoration:none;}
+.container{padding:20px;max-width:900px;margin:auto;}
+.card{background:#1a1a2e;padding:20px;margin:15px 0;border-radius:10px;}
+iframe{width:100%;height:200px;}
+footer{text-align:center;font-size:12px;padding:5px;background:#111;position:fixed;bottom:0;width:100%;}
+.fixed-btn{position:fixed;right:10px;bottom:60px;padding:8px;background:#00f7ff;border:none;cursor:pointer;}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:black;justify-content:center;align-items:center;font-size:25px;}
+.close{position:absolute;top:20px;right:30px;cursor:pointer;}
+#gameCanvas{background:white;display:block;margin:auto;}
+#startBtn{display:block;margin:10px auto;padding:8px 15px;}
+#score{text-align:center;margin-top:10px;}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Darslar sayti</h1>
+<p>Bilim ol va rivojlan 🚀</p>
+</header>
+
+<nav>
+<a href="#">Bosh sahifa</a>
+<a href="#dars">Darslar</a>
+</nav>
+
+<div class="container">
+
+<div class="card">
+<h2>Darslar haqida</h2>
+<p>Bu yerda real darslar bor 👇</p>
+</div>
+
+<div class="card" id="dars">
+<h2>HTML darsi</h2>
+<iframe src="https://www.youtube.com/embed/UB1O30fR-EE"></iframe>
+</div>
+
+<div class="card">
+<h2>CSS darsi</h2>
+<iframe src="https://www.youtube.com/embed/yfoY53QXEnI"></iframe>
+</div>
+
+<div class="card">
+<h2>Mini o'yin 🐰</h2>
+<p>Start bos → Space bilan sakra</p>
+<button id="startBtn" onclick="startGame()">Play</button>
+<canvas id="gameCanvas" width="600" height="200"></canvas>
+<p id="score">Score: 0</p>
+</div>
+
+</div>
+
+<footer>
+<p>© 2026</p>
+</footer>
+
+<button class="fixed-btn" onclick="openModal()">Bos</button>
+
+<div class="modal" id="modal">
+<span class="close" onclick="closeModal()">X</span>
+<div>dars qilsang bo'lmidimi eshak</div>
+</div>
+
+<script>
+function openModal(){document.getElementById("modal").style.display="flex";}
+function closeModal(){document.getElementById("modal").style.display="none";}
+
+const canvas=document.getElementById("gameCanvas");
+const ctx=canvas.getContext("2d");
+
+let rabbit={x:50,y:150,w:30,h:30,dy:0};
+let obstacle={x:600,y:160,w:20,h:40};
+let running=false;
+let gameOver=false;
+let score=0;
+let speed=4;
+
+function drawRabbit(){
+  ctx.fillStyle="orange";
+  ctx.fillRect(rabbit.x,rabbit.y,rabbit.w,rabbit.h);
+  ctx.fillRect(rabbit.x+5,rabbit.y-10,5,10);
+  ctx.fillRect(rabbit.x+20,rabbit.y-10,5,10);
+}
+
+function drawObstacle(){
+  ctx.fillStyle="green";
+  ctx.fillRect(obstacle.x,obstacle.y,obstacle.w,obstacle.h);
+}
+
+function drawGameOver(){
+  ctx.fillStyle="rgba(0,0,0,0.7)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle="white";
+  ctx.font="30px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("GAME OVER",canvas.width/2,80);
+
+  ctx.font="20px Arial";
+  ctx.fillText("Score: "+score,canvas.width/2,120);
+  ctx.fillText("Qayta boshlash uchun SPACE bos",canvas.width/2,160);
+}
+
+function gameLoop(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  if(gameOver){
+    drawGameOver();
+    return;
+  }
+
+  if(!running) return;
+
+  rabbit.dy+=0.5;
+  rabbit.y+=rabbit.dy;
+
+  if(rabbit.y>150){rabbit.y=150;rabbit.dy=0;}
+
+  obstacle.x-=speed;
+  if(obstacle.x<0){
+    obstacle.x=600;
+    score++;
+    speed+=0.2;
+    document.getElementById("score").innerText="Score: "+score;
+  }
+
+  if(rabbit.x<obstacle.x+obstacle.w && rabbit.x+rabbit.w>obstacle.x && rabbit.y<obstacle.y+obstacle.h && rabbit.y+rabbit.h>obstacle.y){
+    gameOver=true;
+  }
+
+  drawRabbit();
+  drawObstacle();
+
+  requestAnimationFrame(gameLoop);
+}
+
+function startGame(){
+  running=true;
+  gameOver=false;
+  score=0;
+  speed=4;
+  obstacle.x=600;
+  rabbit.y=150;
+  document.getElementById("startBtn").style.display="none";
+  gameLoop();
+}
+
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"){
+    if(gameOver){
+      startGame();
+    } else if(rabbit.y===150){
+      rabbit.dy=-10;
+    }
+  }
+});
+</script>
+
+</body>
+</html>
